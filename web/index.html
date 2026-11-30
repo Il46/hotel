@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление гостиницей</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #1d2c2a;
+            --muted: #71817c;
+            --green: #176b55;
+            --green-dark: #10513f;
+            --mint: #e7f2ec;
+            --line: #e5ebe7;
+            --paper: #ffffff;
+            --background: #f4f6f2;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--ink);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .hero {
+            padding: 38px 24px 76px;
+            background: linear-gradient(120deg, #123f35, #1d755c);
+            color: white;
+        }
+
+        .hero-inner, main {
+            width: min(1050px, 100%);
+            margin: 0 auto;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #b7d9ca;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); }
+        .hero p:last-child { margin: 10px 0 0; color: #d3e6dc; }
+
+        main {
+            position: relative;
+            margin-top: -42px;
+            padding: 0 20px 50px;
+        }
+
+        form, .report {
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--paper);
+            box-shadow: 0 14px 40px rgb(27 55 43 / 8%);
+        }
+
+        .section { padding: 4px 0 24px; }
+        .section + .section { padding-top: 24px; border-top: 1px solid var(--line); }
+        h2 { margin: 0 0 18px; font-size: 19px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        label { display: block; color: #43524d; font-size: 13px; font-weight: 600; }
+        input, select {
+            width: 100%;
+            min-height: 43px;
+            margin-top: 7px;
+            padding: 10px 12px;
+            border: 1px solid #dce4df;
+            border-radius: 8px;
+            background: white;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: 3px solid rgb(23 107 85 / 15%);
+            border-color: var(--green);
+        }
+
+        .actions { display: flex; align-items: center; gap: 14px; padding-top: 4px; }
+        button {
+            min-height: 46px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--green);
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { background: var(--green-dark); }
+        .hint { color: var(--muted); font-size: 13px; }
+
+        .report { display: none; margin-top: 20px; }
+        .report.visible { display: block; }
+        .report-heading { display: flex; justify-content: space-between; gap: 16px; }
+        .badge {
+            align-self: flex-start;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: var(--mint);
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge.cancelled { background: #fff0e8; color: #9c4a24; }
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 30px;
+            margin-top: 10px;
+        }
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 14px;
+        }
+        .report-row span:first-child { color: var(--muted); }
+        .report-row strong { text-align: right; }
+        .total { color: var(--green-dark); font-size: 17px; }
+        .footer { margin: 18px 0 0; color: var(--muted); font-size: 12px; }
+
+        @media (max-width: 720px) {
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            form, .report { padding: 20px; }
+        }
+        @media (max-width: 480px) {
+            .hero { padding: 28px 20px 68px; }
+            .grid, .report-grid { grid-template-columns: 1fr; }
+            .actions { align-items: stretch; flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<header class="hero">
+    <div class="hero-inner">
+        <p class="eyebrow">Hotel Management System</p>
+        <h1>Управление гостиницей</h1>
+        <p>Данные отеля, гостя и номера — в одном месте</p>
+    </div>
+</header>
+
+<main>
+    <form id="booking-form">
+        <section class="section">
+            <h2>Гостиница</h2>
+            <div class="grid">
+                <label>Название гостиницы
+                    <input name="hotelName" value="Гранд Отель" required>
+                </label>
+                <label>Адрес
+                    <input name="hotelAddress" placeholder="Улица, город" required>
+                </label>
+                <label>Телефон гостиницы
+                    <input name="hotelPhone" type="tel" placeholder="+7 900 000-00-00" required>
+                </label>
+                <label>Всего номеров
+                    <input name="totalRooms" type="number" min="1" value="50" required>
+                </label>
+                <label>Свободных номеров
+                    <input name="availableRooms" type="number" min="0" value="12" required>
+                </label>
+                <label>Рейтинг (0–5)
+                    <input name="hotelRating" type="number" min="0" max="5" step="0.1" value="4.7" required>
+                </label>
+                <label>Категория
+                    <select name="hotelCategory">
+                        <option>A</option><option selected>B</option><option>C</option>
+                    </select>
+                </label>
+                <label>Гостиница работает
+                    <select name="isOpen"><option value="true" selected>Да</option><option value="false">Нет</option></select>
+                </label>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Клиент</h2>
+            <div class="grid">
+                <label>ФИО клиента
+                    <input name="clientName" placeholder="Иванов Иван Иванович" required>
+                </label>
+                <label>Возраст
+                    <input name="clientAge" type="number" min="1" max="120" required>
+                </label>
+                <label>Номер документа
+                    <input name="clientPassport" placeholder="Тестовые данные" required>
+                </label>
+                <label>Телефон клиента
+                    <input name="clientPhone" type="tel" required>
+                </label>
+                <label>Баланс клиента, ₽
+                    <input name="clientBalance" type="number" min="0" step="0.01" value="0" required>
+                </label>
+                <label>Клиент зарегистрирован
+                    <select name="isRegistered"><option value="true" selected>Да</option><option value="false">Нет</option></select>
+                </label>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Номер</h2>
+            <div class="grid">
+                <label>Номер комнаты
+                    <input name="roomNumber" type="number" min="1" required>
+                </label>
+                <label>Тип номера
+                    <select name="roomType">
+                        <option>Standard</option><option selected>Deluxe</option><option>Lux</option>
+                    </select>
+                </label>
+                <label>Цена за сутки, ₽
+                    <input name="roomPrice" type="number" min="0.01" step="0.01" required>
+                </label>
+                <label>Этаж
+                    <input name="roomFloor" type="number" min="0" value="1" required>
+                </label>
+                <label>Wi-Fi
+                    <select name="hasWiFi"><option value="true" selected>Есть</option><option value="false">Нет</option></select>
+                </label>
+                <label>Количество кроватей
+                    <input name="bedCount" type="number" min="1" value="1" required>
+                </label>
+                <label>Статус номера
+                    <select name="roomStatus"><option value="F" selected>Свободен</option><option value="B">Занят</option></select>
+                </label>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Бронирование и оплата</h2>
+            <div class="grid">
+                <label>Дней проживания
+                    <input name="daysOfStay" type="number" min="1" value="1" required>
+                </label>
+                <label>Скидка, %
+                    <input name="discount" type="number" min="0" max="100" step="0.01" value="0" required>
+                </label>
+                <label>Внесённая оплата, ₽
+                    <input name="paymentAmount" type="number" min="0" step="0.01" value="0" required>
+                </label>
+            </div>
+        </section>
+
+        <div class="actions">
+            <button type="submit">Рассчитать бронирование</button>
+            <span class="hint">Все расчёты выполняются автоматически</span>
+        </div>
+    </form>
+
+    <section class="report" id="report" aria-live="polite">
+        <div class="report-heading">
+            <div>
+                <p class="eyebrow" style="color: var(--green);">Результат</p>
+                <h2>Отчёт о бронировании</h2>
+            </div>
+            <span class="badge" id="booking-status"></span>
+        </div>
+        <div class="report-grid" id="report-content"></div>
+        <p class="footer">Идентификатор бронирования: <strong id="booking-id"></strong></p>
+    </section>
+</main>
+
+<script>
+    const form = document.getElementById("booking-form");
+    const report = document.getElementById("report");
+    const reportContent = document.getElementById("report-content");
+    const rubles = new Intl.NumberFormat("ru-RU", {
+        style: "currency",
+        currency: "RUB",
+        maximumFractionDigits: 2
+    });
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        const data = Object.fromEntries(new FormData(form).entries());
+        const totalCost = Number(data.roomPrice) * Number(data.daysOfStay);
+        const finalCost = totalCost * (1 - Number(data.discount) / 100);
+        const balanceDue = Math.max(0, finalCost - Number(data.paymentAmount));
+        const confirmed = data.isRegistered === "true"
+            && data.isOpen === "true"
+            && data.roomStatus === "F"
+            && Number(data.availableRooms) > 0;
+        const status = document.getElementById("booking-status");
+        status.textContent = confirmed ? "Подтверждено" : "Не подтверждено";
+        status.classList.toggle("cancelled", !confirmed);
+
+        const rows = [
+            ["Гостиница", data.hotelName],
+            ["Адрес", data.hotelAddress],
+            ["Телефон гостиницы", data.hotelPhone],
+            ["Категория и рейтинг", `${data.hotelCategory} · ${data.hotelRating} / 5`],
+            ["ФИО клиента", data.clientName],
+            ["Возраст", `${data.clientAge} лет`],
+            ["Документ", data.clientPassport],
+            ["Телефон клиента", data.clientPhone],
+            ["Баланс клиента", rubles.format(Number(data.clientBalance))],
+            ["Комната", `№ ${data.roomNumber}, ${data.roomType}`],
+            ["Этаж и кровати", `${data.roomFloor} этаж · ${data.bedCount}`],
+            ["Wi-Fi", data.hasWiFi === "true" ? "Есть" : "Нет"],
+            ["Срок проживания", `${data.daysOfStay} дн.`],
+            ["Стоимость без скидки", rubles.format(totalCost)],
+            ["Скидка", `${Number(data.discount)}%`],
+            ["Итоговая сумма", rubles.format(finalCost)],
+            ["Внесённая оплата", rubles.format(Number(data.paymentAmount))],
+            ["Остаток задолженности", rubles.format(balanceDue)]
+        ];
+
+        reportContent.replaceChildren(...rows.map(([label, value]) => {
+            const row = document.createElement("div");
+            row.className = "report-row";
+            if (label === "Итоговая сумма") row.classList.add("total");
+            const name = document.createElement("span");
+            name.textContent = label;
+            const result = document.createElement("strong");
+            result.textContent = value;
+            row.append(name, result);
+            return row;
+        }));
+        document.getElementById("booking-id").textContent = Date.now();
+        report.classList.add("visible");
+        report.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+</script>
+</body>
+</html>
